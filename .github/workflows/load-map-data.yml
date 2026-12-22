@@ -8,11 +8,15 @@ name: Load map data
 #   - after every successful "Deploy database and server functions"
 #     (the import itself is skipped when the map is already loaded)
 #   - by hand (Actions → Load map data → Run workflow): always re-imports
+#   - when osm/ or this workflow changes on main: always re-imports
 #   - every quarter: always re-imports, to pick up map changes
 #
 # Repository secrets needed: SUPABASE_DB_URL (session pooler string, password
 # filled in) and SUPABASE_PROJECT_REF.
 on:
+  push:
+    branches: [main]
+    paths: ['osm/**', '.github/workflows/load-map-data.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 3 1 1,4,7,10 *'
