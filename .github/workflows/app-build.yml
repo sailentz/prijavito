@@ -39,7 +39,7 @@ jobs:
         if: inputs.profile == 'production'
         run: node scripts/check-operator.mjs
       - run: npm ci
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
