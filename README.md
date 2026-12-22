@@ -55,7 +55,7 @@ It prints "Operator details are complete." when nothing is left. Until then:
 | --- | --- | --- |
 | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access tokens | Deploy database and server functions |
 | `SUPABASE_PROJECT_REF` | Supabase project ID (Project Settings → General) | same |
-| `SUPABASE_DB_URL` | Supabase → Connect → Direct → **Session pooler** connection string, password filled in | Deploy, Load map data |
+| `SUPABASE_DB_URL` | Supabase → Connect → Direct → **Session pooler** connection string, password filled in. Format: `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. The map workflow checks it and says which part is wrong | Deploy, Load map data |
 | `EXPO_TOKEN` | expo.dev → Account settings → Access tokens | Build the app |
 
 After a merge that touches `supabase/`, GitHub deploys the database and functions, runs a live smoke test, then loads the map (first time only) and runs the full live test, which registers, checks and removes a test report.

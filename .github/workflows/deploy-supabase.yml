@@ -2,7 +2,8 @@ name: Deploy database and server functions
 
 # After a merge to main that touches supabase/, re-runs the database and
 # function checks, applies new migrations, deploys all functions and runs a
-# live smoke test. "Load map data" follows automatically when this succeeds.
+# live smoke test. "Load map data" follows automatically when this succeeds,
+# and checks the SUPABASE_DB_URL format first (scripts/check-db-url.sh).
 #
 # Repository secrets needed (Settings → Secrets and variables → Actions):
 #   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com/dashboard/account/tokens)
