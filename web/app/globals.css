@@ -36,3 +36,50 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 footer.site { border-top: 1px solid var(--line); padding: 20px 24px; color: var(--quiet); font-size: 14px; margin-top: 48px; }
 .legend { display: flex; gap: 16px; align-items: center; font-size: 14px; color: var(--quiet); margin-top: 8px; flex-wrap: wrap; }
 .legend span::before { content: ''; display: inline-block; width: 22px; height: 4px; margin-right: 6px; vertical-align: middle; background: var(--c); border-radius: 2px; }
+
+/* ---------- Landing page ---------- */
+.landing section { margin: 56px 0; }
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; margin-top: 24px !important; }
+.hero h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.5px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 32px; }
+  .phone { display: none; }
+}
+.stores { display: flex; gap: 12px; margin: 20px 0 12px; flex-wrap: wrap; }
+.store { display: inline-flex; flex-direction: column; justify-content: center; min-width: 170px; padding: 10px 18px;
+  border-radius: 12px; background: var(--ink); color: #fff; text-decoration: none; line-height: 1.2; }
+.store small { font-size: 12px; opacity: 0.85; }
+.store strong { font-size: 20px; }
+a.store:hover { background: #000; }
+.store.soon { background: #eceef1; color: var(--quiet); cursor: default; }
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+.steps li { border: 1px solid var(--line); border-radius: 12px; padding: 20px; counter-increment: step; display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(step); width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; margin-bottom: 6px; }
+.steps strong { font-size: 18px; }
+.steps span { color: var(--quiet); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cards .card { margin: 0; }
+.cards .card strong { font-size: 17px; }
+.cards .card p { color: var(--quiet); margin: 8px 0 0; }
+@media (max-width: 760px) { .steps, .cards { grid-template-columns: 1fr; } }
+.band { background: var(--accent-soft); border-radius: 16px; padding: 24px 28px; }
+.band h2 { margin-top: 0; }
+.numbers { display: flex; gap: 40px; flex-wrap: wrap; }
+.numbers div { display: flex; flex-direction: column; }
+.numbers strong { font-size: 40px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.numbers span { color: var(--quiet); }
+.cta { text-align: center; }
+.cta .stores { justify-content: center; }
+
+/* Drawing of the app's home screen */
+.phone { justify-self: center; width: 270px; border-radius: 36px; padding: 12px; background: #1a1a1a; box-shadow: 0 1px 0 #000; }
+.phone .screen { background: #fff; border-radius: 26px; padding: 18px 14px 22px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.phone .bar { font-weight: 700; text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.phone .big { background: var(--accent); color: #fff; border-radius: 12px; padding: 22px 0; text-align: center; font-size: 18px; font-weight: 700; }
+.phone .row { display: flex; gap: 8px; }
+.phone .ghost { flex: 1; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 10px; text-align: center; padding: 8px 0; font-weight: 600; font-size: 12px; }
+.phone .label { color: var(--quiet); font-size: 11px; font-weight: 600; letter-spacing: 0.4px; margin-top: 6px; }
+.phone .item { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.phone .item i { font-style: normal; color: var(--quiet); font-size: 12px; }
