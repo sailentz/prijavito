@@ -51,8 +51,10 @@ It prints "Operator details are complete." when nothing is left. The same check 
 | --- | --- | --- |
 | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access tokens | Deploy database and server functions |
 | `SUPABASE_PROJECT_REF` | Supabase project ID (Project Settings → General) | same |
-| `SUPABASE_DB_PASSWORD` | the database password set when creating the project | same |
+| `SUPABASE_DB_URL` | Supabase → Connect → Direct → **Session pooler** connection string, password filled in | Deploy, Load map data |
 | `EXPO_TOKEN` | expo.dev → Account settings → Access tokens | Build the app |
+
+After a merge that touches `supabase/`, GitHub deploys the database and functions, runs a live smoke test, then loads the map (first time only) and runs the full live test, which registers, checks and removes a test report.
 
 **Environments** (Settings → Environments): create `production` and `preview`. Add yourself as a required reviewer on `production`, so every production deploy and store build waits for your click.
 
@@ -60,7 +62,7 @@ It prints "Operator details are complete." when nothing is left. The same check 
 
 ## Setup, step by step
 
-The GitHub workflows take over steps 1 and 4 once the secrets above are set. The manual commands below are for the first setup and for working without GitHub. Run them from the project root, on a computer with Node.js 22 or newer.
+The GitHub workflows take over steps 1, 2 and 4 once the secrets above are set. The manual commands below are for the first setup and for working without GitHub. Run them from the project root, on a computer with Node.js 22 or newer.
 
 ```
 npm install
@@ -79,9 +81,11 @@ npx supabase secrets set INTEGRITY_MODE=record ANDROID_PACKAGE=to.prijavi.parkin
   GOOGLE_SERVICE_ACCOUNT_JSON="$(cat google-service-account.json)"
 ```
 
-### 2. Map data (once, then every few months)
+### 2. Map data (once, then every quarter)
 
-Needs `osm2pgsql`, `osmium-tool` and `psql` (macOS: `brew install osm2pgsql osmium-tool libpq`).
+On GitHub: Actions → **Load map data** → Run workflow. It also refreshes itself on the 1st of January, April, July and October.
+
+To run it from your own computer instead, you need `osm2pgsql`, `osmium-tool` and `psql` (macOS: `brew install osm2pgsql osmium-tool libpq`):
 
 ```
 export DATABASE_URL='postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres'
