@@ -43,7 +43,7 @@ as_pg "$PGBIN/pg_ctl -D $DATA -l $DATA/log -w start" >/dev/null
 PSQL=(psql -h "$SOCK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)
 
 # Roles and schema that Supabase provides.
-"${PSQL[@]}" -c "create schema extensions; create role anon nologin; create role authenticated nologin;
+"${PSQL[@]}" -c "create schema extensions; create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   alter database postgres set search_path = \"\$user\", public, extensions;"
 
 echo "Applying migrations…"
@@ -103,6 +103,24 @@ begin
     raise exception 'anon must not call geocode_point';
   exception when insufficient_privilege then null;
   end;
+end $$;
+SQL
+
+echo "Checking what the server functions may do (service_role)…"
+"${PSQL[@]}" <<'SQL'
+set role service_role;
+do $$
+declare g record;
+begin
+  insert into challenges (challenge) values ('test');
+  delete from challenges where challenge = 'test';
+  perform count(*) from reports;
+  update reports set followup = 'replied' where id = 'BG-AAAAAA';
+  perform count(*) from devices;
+  perform value from app_config where key = 'settings';
+  select * into g from geocode_point(44.80512, 20.47911);
+  if g.municipality <> 'Zvezdara' then raise exception 'service_role geocode failed'; end if;
+  if not inside_belgrade(44.80512, 20.47911) then raise exception 'service_role inside_belgrade failed'; end if;
 end $$;
 SQL
 
