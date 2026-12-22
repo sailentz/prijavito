@@ -6,3 +6,4 @@ export * from './format';
 export * from './email';
 export * from './integrity';
 export * from './letters';
+export * from './plates';

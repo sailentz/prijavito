@@ -67,6 +67,7 @@ const config: ExpoConfig = {
     ['expo-notifications', { enableRemoteNotifications: false, color: '#C8102E' }],
     ['expo-secure-store', { faceIDPermission: false }],
     'expo-mail-composer',
+    './plugins/withMlkitOcrModel',
   ],
   experiments: {
     typedRoutes: false,
