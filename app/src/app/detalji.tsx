@@ -1,10 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { formatDateTimeSr, getViolation, VIOLATIONS } from '@prijavi/shared';
+import { formatDateTimeSr, formatPlate, getViolation, VIOLATIONS } from '@prijavi/shared';
 import { Body, Button, Chip, Field, Label, Notice, Screen } from '@/components/ui';
 import { ApiError, geocode } from '@/lib/api';
 import { useDraft } from '@/lib/draft';
+import { recognizePlates } from '@/lib/plateRecognition';
 import { S } from '@/lib/strings';
 
 /** Screen 4: violation type, address (filled from GPS, editable), plate, note. */
@@ -14,6 +15,25 @@ export default function Details() {
   const [looking, setLooking] = useState(!draft.address);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
+  const [plates, setPlates] = useState<string[]>([]);
+  const [readingPlate, setReadingPlate] = useState(false);
+  const [plateFromPhoto, setPlateFromPhoto] = useState(false);
+
+  // Read the plate from the photos, on the phone, while the address loads.
+  useEffect(() => {
+    if (!first || draft.plate) return;
+    setReadingPlate(true);
+    recognizePlates(draft.photos.map((p) => p.uri))
+      .then((found) => {
+        setPlates(found);
+        if (found.length === 1) {
+          update({ plate: found[0] });
+          setPlateFromPhoto(true);
+        }
+      })
+      .finally(() => setReadingPlate(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!first || draft.address) return;
@@ -70,14 +90,37 @@ export default function Details() {
       <Body quiet>{`${S.details.time}: ${formatDateTimeSr(new Date(first.takenAt))}`}</Body>
       <View style={{ height: 12 }} />
 
+      {plates.length > 1 && !draft.plate ? (
+        <View style={{ marginBottom: 8 }}>
+          <Body quiet>{S.details.platePick}</Body>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {plates.map((p) => (
+              <Chip
+                key={p}
+                label={p}
+                selected={draft.plate === p}
+                onPress={() => {
+                  update({ plate: p });
+                  setPlateFromPhoto(true);
+                }}
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
       <Field
         label={S.details.plate}
         value={draft.plate}
-        onChangeText={(plate) => update({ plate })}
-        placeholder={S.details.platePlaceholder}
+        onChangeText={(plate) => {
+          update({ plate });
+          setPlateFromPhoto(false);
+        }}
+        onEndEditing={() => draft.plate && update({ plate: formatPlate(draft.plate) })}
+        placeholder={readingPlate ? S.details.plateReading : S.details.platePlaceholder}
         autoCapitalize="characters"
         autoCorrect={false}
       />
+      {plateFromPhoto && draft.plate ? <Notice>{S.details.plateDetected}</Notice> : null}
       <Field
         label={S.details.note}
         value={draft.note}
