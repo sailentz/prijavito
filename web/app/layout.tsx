@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { OPERATOR, SOURCE_URL } from '@prijavi/shared';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -34,7 +35,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         {children}
         <footer className="site">
-          {OPERATOR.name} · {OPERATOR.address} · <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+          {PRELAUNCH ? (
+            'Prijavi To · prijavi.to'
+          ) : (
+            <>
+              {OPERATOR.name} · {OPERATOR.address} · <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+            </>
+          )}
           <br />
           Podaci o ulicama i granicama opština: © OpenStreetMap saradnici. ·{' '}
           <a href={SOURCE_URL}>Izvorni kod</a> (AGPL-3.0)

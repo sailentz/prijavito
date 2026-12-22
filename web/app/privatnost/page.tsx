@@ -1,9 +1,12 @@
 import { OPERATOR } from '@prijavi/shared';
+import { PRELAUNCH } from '@/lib/prelaunch';
+import PreLaunchNotice from '../PreLaunchNotice';
 
 // DRAFT for the lawyer's review (see README, "Before launch").
 export const metadata = { title: 'Politika privatnosti — Prijavi To' };
 
 export default function Privacy() {
+  if (PRELAUNCH) return <PreLaunchNotice title="Politika privatnosti" />;
   return (
     <main className="prose">
       <h1>Politika privatnosti</h1>
