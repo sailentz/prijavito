@@ -13,7 +13,7 @@ if (profile === 'production') {
   }
 }
 
-const EAS_PROJECT_ID: string | undefined = undefined; // e.g. 'a1b2c3d4-...'
+const EAS_PROJECT_ID = '733ffea5-f3a9-4ebc-94da-bd6c6f05ed8b'; // expo.dev project "prijavi-to"
 
 const config: ExpoConfig = {
   name: 'Prijavi To',
