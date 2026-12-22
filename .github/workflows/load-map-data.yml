@@ -44,6 +44,9 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.secret.outputs.ready == 'true'
+      - name: Check the connection string (prints no password)
+        if: steps.secret.outputs.ready == 'true'
+        run: scripts/check-db-url.sh
       - name: Install osm2pgsql, osmium and psql
         if: steps.secret.outputs.ready == 'true'
         run: |
@@ -53,7 +56,7 @@ jobs:
         id: state
         if: steps.secret.outputs.ready == 'true'
         run: |
-          n=$(psql "$DATABASE_URL" -At -c "select count(*) from osm.boundaries" 2>/dev/null || echo 0)
+          n=$(psql "$DATABASE_URL" -At -c "select count(*) from osm.boundaries")
           echo "Boundaries in the database: $n"
           if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$n" -gt 0 ]; then
             echo "import=false" >> "$GITHUB_OUTPUT"
