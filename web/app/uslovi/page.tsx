@@ -1,9 +1,12 @@
 import { OPERATOR } from '@prijavi/shared';
+import { PRELAUNCH } from '@/lib/prelaunch';
+import PreLaunchNotice from '../PreLaunchNotice';
 
 // DRAFT for the lawyer's review (see README, "Before launch").
 export const metadata = { title: 'Uslovi korišćenja — Prijavi To' };
 
 export default function Terms() {
+  if (PRELAUNCH) return <PreLaunchNotice title="Uslovi korišćenja" />;
   return (
     <main className="prose">
       <h1>Uslovi korišćenja</h1>

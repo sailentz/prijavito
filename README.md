@@ -33,7 +33,11 @@ All details of the legal entity live in **`shared/src/operator.ts`**, as `{{OPER
 npm run check:operator
 ```
 
-It prints "Operator details are complete." when nothing is left. The same check stops production app builds, production website deploys and the operator scripts, so placeholders can't reach the public by accident.
+It prints "Operator details are complete." when nothing is left. Until then:
+
+- **Website:** runs in pre-launch mode. The footer shows no operator line, and the privacy policy and terms pages say they will be published before launch. CI fails if a placeholder ever appears on a built page.
+- **App:** production builds refuse to start.
+- **Operator scripts:** refuse to write letters.
 
 ## Accounts you need
 
