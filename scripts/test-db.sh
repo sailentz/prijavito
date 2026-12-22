@@ -52,7 +52,8 @@ for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f" >/dev/null; 
 echo "Checking rules…"
 "${PSQL[@]}" <<'SQL'
 insert into osm.boundaries values
-  (1, 'Звездара', null, 8, st_multi(st_geomfromtext('POLYGON((20.46 44.79, 20.53 44.79, 20.53 44.83, 20.46 44.83, 20.46 44.79))', 4326))),
+  (1, 'Градска општина Звездара', 'Gradska opština Zvezdara', 8, st_multi(st_geomfromtext('POLYGON((20.46 44.79, 20.53 44.79, 20.53 44.83, 20.46 44.83, 20.46 44.79))', 4326))),
+  (3, 'Барајево', 'Barajevo', 9, st_multi(st_geomfromtext('POLYGON((20.38 44.55, 20.42 44.55, 20.42 44.58, 20.38 44.58, 20.38 44.55))', 4326))),
   (2, 'Град Београд', 'Grad Beograd', 6, st_multi(st_geomfromtext('POLYGON((20.0 44.5, 20.9 44.5, 20.9 45.0, 20.0 45.0, 20.0 44.5))', 4326)));
 insert into osm.streets values
   (100, 'Булевар краља Александра', null, 'primary', st_geomfromtext('LINESTRING(20.4780 44.8050, 20.4800 44.8052)', 4326));
@@ -69,6 +70,7 @@ begin
   if not inside_belgrade(44.80512, 20.47911) then raise exception 'Zvezdara should be inside Belgrade'; end if;
   if inside_belgrade(44.60, 20.30) then raise exception 'city-level boundary alone must not count'; end if;
   if inside_belgrade(45.25, 19.85) then raise exception 'Novi Sad must be outside'; end if;
+  if inside_belgrade(44.565, 20.40) then raise exception 'a same-named village (admin_level 9) must not count as the municipality'; end if;
 end $$;
 
 insert into reports (id, registered_at, device_time, lat, lon, accuracy_m, street_osm_id, street_name, municipality,

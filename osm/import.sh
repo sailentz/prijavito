@@ -85,7 +85,8 @@ echo "Municipalities found (expect all 17):"
 psql "$DATABASE_URL" -At -c "
   select m.latin || ' — ' || coalesce(string_agg(distinct b.admin_level::text, ','), 'NOT FOUND')
   from public.municipality_names m
-  left join osm.boundaries b on b.name in (m.latin, m.cyrillic) or b.name_latin = m.latin
+  left join osm.boundaries b on b.admin_level = 8
+    and (b.name in ('Градска општина ' || m.cyrillic, m.cyrillic) or b.name_latin in ('Gradska opština ' || m.latin, m.latin))
   group by m.latin order by m.latin;"
 psql "$DATABASE_URL" -At -c "select 'addresses: ' || count(*) from osm.addresses;"
 psql "$DATABASE_URL" -At -c "select 'streets: ' || count(*) from osm.streets;"
