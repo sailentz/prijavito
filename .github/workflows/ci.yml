@@ -1,0 +1,67 @@
+name: CI
+
+# Runs on every pull request and every push to main. A pull request can be
+# merged only when all jobs are green (see CONTRIBUTING.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Tests, types, builds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Shared logic tests
+        run: npm test
+      - name: Type check (shared, app, web, ops)
+        run: npm run typecheck
+      - name: Website production build
+        working-directory: web
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npx next build
+      - name: App JavaScript bundle (Android)
+        working-directory: app
+        env:
+          EXPO_OFFLINE: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ci
+        run: npx expo export --platform android --output-dir /tmp/expo-export
+
+  functions:
+    name: Server functions (Deno)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check every function
+        run: |
+          cp -r supabase/functions /tmp/functions
+          echo '{"nodeModulesDir":"auto"}' > /tmp/functions/deno.json
+          cd /tmp/functions && deno check */index.ts
+
+  database:
+    name: Database migration and rules
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 16 with PostGIS and pg_cron
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-16 postgresql-16-postgis-3 postgresql-16-cron
+      - run: scripts/test-db.sh

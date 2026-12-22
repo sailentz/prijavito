@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # Workflow actions, monthly.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # npm packages, monthly, grouped into one pull request.
+  # Expo and React Native versions are left out on purpose: they move together
+  # with each Expo SDK upgrade (`npx expo install --fix`), not one by one.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      dependencies:
+        patterns: ['*']
+    ignore:
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native-async-storage/*'
+      - dependency-name: '@shopify/react-native-skia'
+      - dependency-name: '@types/react'
+      - dependency-name: '@types/react-dom'

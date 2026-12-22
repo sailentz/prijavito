@@ -1,0 +1,52 @@
+name: Build the app
+
+# Started by hand (Actions → Build the app → Run workflow). Builds run on
+# Expo's servers; this job only starts them and returns.
+#   preview    → installable test builds for internal testers
+#   production → store builds; refuses to start while operator details are placeholders
+#
+# Repository secret needed: EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# The EXPO_PUBLIC_... values live in the Expo project's environment variables.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile
+        type: choice
+        options: [preview, production]
+        default: preview
+      platform:
+        description: Platform
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Submit production builds to the stores when done
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.profile == 'production' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Operator details complete (production only)
+        if: inputs.profile == 'production'
+        run: node scripts/check-operator.mjs
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Start build
+        working-directory: app
+        run: >
+          eas build --non-interactive --no-wait
+          --profile ${{ inputs.profile }}
+          --platform ${{ inputs.platform }}
+          ${{ inputs.profile == 'production' && inputs.submit && '--auto-submit' || '' }}

@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+web/.next/
+web/next-env.d.ts
+ops/out/
+osm/.work/
+*.env
+.env*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+google-service-account*.json
+*.tsbuildinfo

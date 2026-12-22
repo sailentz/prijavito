@@ -1,0 +1,21 @@
+{
+  "name": "@prijavi/ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "foi": "tsx monthly-foi.ts",
+    "hotspots": "tsx hotspots.ts",
+    "quarter": "tsx quarterly-report.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prijavi/shared": "*",
+    "@supabase/supabase-js": "^2.121.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "prijavi",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "app",
+    "web",
+    "ops"
+  ],
+  "scripts": {
+    "check:operator": "node scripts/check-operator.mjs",
+    "test": "npm run test --workspace shared",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

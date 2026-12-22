@@ -1,0 +1,29 @@
+# Supabase CLI project settings. Run `npx supabase link --project-ref <ref>`
+# once, then `npx supabase db push` and `npx supabase functions deploy`.
+project_id = "prijavi"
+
+# The app has no user accounts: functions check their own input, so the
+# platform-level JWT check is off for each of them.
+[functions.geocode]
+verify_jwt = false
+
+[functions.challenge]
+verify_jwt = false
+
+[functions.attest]
+verify_jwt = false
+
+[functions.reports]
+verify_jwt = false
+
+[functions.report-status]
+verify_jwt = false
+
+[functions.report-followup]
+verify_jwt = false
+
+[functions.verify]
+verify_jwt = false
+
+[functions.forget]
+verify_jwt = false

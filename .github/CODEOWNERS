@@ -1,0 +1,5 @@
+# Every change needs a review from the repository owner.
+*                       @sailentz
+# Data handling: what is stored and what is published.
+/supabase/migrations/   @sailentz
+/shared/src/operator.ts @sailentz
