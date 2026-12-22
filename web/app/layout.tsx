@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   title: 'Prijavi To — opasno parkiranje u Beogradu',
   description:
     'Prijavi nepropisno parkirano vozilo za manje od minuta. Javna mapa prijava i statistika odgovora gradskih službi.',
+  openGraph: {
+    title: 'Prijavi To — opasno parkiranje u Beogradu',
+    description: 'Slikaj, izaberi prekršaj, pošalji sa svog mejla. Za manje od minuta.',
+    url: 'https://prijavi.to',
+    siteName: 'Prijavi To',
+    locale: 'sr_RS',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -17,7 +25,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <header className="site">
           <Link href="/" className="brand">Prijavi To</Link>
           <nav>
-            <Link href="/">Mapa</Link>
+            <Link href="/#kako-radi">Kako radi</Link>
+            <Link href="/mapa">Mapa</Link>
             <Link href="/otvoreni-podaci">Otvoreni podaci</Link>
             <Link href="/privatnost">Privatnost</Link>
             <Link href="/uslovi">Uslovi</Link>
