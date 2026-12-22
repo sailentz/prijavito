@@ -19,8 +19,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${HERE}/.work"
 mkdir -p "$WORK"
 
-echo "1/4 Downloading the Serbia extract from Geofabrik…"
-curl -L --fail -o "$WORK/serbia.osm.pbf" https://download.geofabrik.de/europe/serbia-latest.osm.pbf
+echo "1/4 Downloading the Serbia extract…"
+# IPv4 only (GitHub's runners have no IPv6), with retries and a second mirror.
+download() { curl -4 -L --fail --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$WORK/serbia.osm.pbf" "$1"; }
+download https://download.geofabrik.de/europe/serbia-latest.osm.pbf \
+  || download https://download.openstreetmap.fr/extracts/europe/serbia-latest.osm.pbf
 
 echo "2/4 Cutting out the City of Belgrade…"
 osmium extract --overwrite --strategy smart \
