@@ -1,16 +1,24 @@
 name: Load map data
 
 # Loads Belgrade's addresses, streets and municipality boundaries from
-# OpenStreetMap into the database (osm/import.sh). Run it once after the
-# first deploy; it then refreshes itself every quarter.
+# OpenStreetMap into the database (osm/import.sh), then runs the full live
+# test: geocoding in Belgrade and registering, checking and removing a test report.
 #
-# Repository secret needed: SUPABASE_DB_URL — the "Session pooler" connection
-# string from Supabase (Connect → Session pooler), with the password filled in.
-# The session pooler works over IPv4, which GitHub's runners need.
+# Runs:
+#   - after every successful "Deploy database and server functions"
+#     (the import itself is skipped when the map is already loaded)
+#   - by hand (Actions → Load map data → Run workflow): always re-imports
+#   - every quarter: always re-imports, to pick up map changes
+#
+# Repository secrets needed: SUPABASE_DB_URL (session pooler string, password
+# filled in) and SUPABASE_PROJECT_REF.
 on:
   workflow_dispatch:
   schedule:
     - cron: '17 3 1 1,4,7,10 *'
+  workflow_run:
+    workflows: ['Deploy database and server functions']
+    types: [completed]
 
 concurrency:
   group: load-map-data
@@ -18,16 +26,18 @@ concurrency:
 
 jobs:
   load:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     environment: production
     env:
       DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
-      - name: Check secret
+      - name: Check secrets
         id: secret
         run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "::notice::SUPABASE_DB_URL is not set yet; skipping."
+          if [ -z "$DATABASE_URL" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
+            echo "::notice::SUPABASE_DB_URL or SUPABASE_PROJECT_REF is not set yet; skipping."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -39,6 +49,22 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q osm2pgsql osmium-tool postgresql-client
-      - name: Import
+      - name: Is the map already loaded?
+        id: state
         if: steps.secret.outputs.ready == 'true'
+        run: |
+          n=$(psql "$DATABASE_URL" -At -c "select count(*) from osm.boundaries" 2>/dev/null || echo 0)
+          echo "Boundaries in the database: $n"
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$n" -gt 0 ]; then
+            echo "import=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "import=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Import
+        if: steps.secret.outputs.ready == 'true' && steps.state.outputs.import == 'true'
         run: osm/import.sh
+      - name: Full live test
+        if: steps.secret.outputs.ready == 'true'
+        env:
+          FULL: '1'
+        run: supabase/tests/smoke.sh
