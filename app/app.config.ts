@@ -6,7 +6,8 @@ import { join } from 'node:path';
 // Production builds refuse to start while operator details are placeholders.
 const profile = process.env.EAS_BUILD_PROFILE;
 if (profile === 'production') {
-  const operator = readFileSync(join(__dirname, '..', 'shared', 'src', 'operator.ts'), 'utf8');
+  // process.cwd() is the app folder; __dirname doesn't exist when the config is loaded as an ES module.
+  const operator = readFileSync(join(process.cwd(), '..', 'shared', 'src', 'operator.ts'), 'utf8');
   const left = operator.match(/\{\{OPERATOR_[A-Z_]+\}\}/g);
   if (left) {
     throw new Error(`Fill in shared/src/operator.ts before a production build. Missing: ${[...new Set(left)].join(', ')}`);
