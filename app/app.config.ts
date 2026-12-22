@@ -13,6 +13,8 @@ if (profile === 'production') {
   }
 }
 
+const EAS_PROJECT_ID: string | undefined = undefined; // e.g. 'a1b2c3d4-...'
+
 const config: ExpoConfig = {
   name: 'Prijavi To',
   slug: 'prijavi-to',
@@ -73,7 +75,8 @@ const config: ExpoConfig = {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
     androidCloudProjectNumber: process.env.EXPO_PUBLIC_ANDROID_CLOUD_PROJECT_NUMBER,
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    // Expo project ID (not a secret). Set once after creating the project on expo.dev.
+    eas: { projectId: process.env.EAS_PROJECT_ID ?? EAS_PROJECT_ID },
   },
 };
 
