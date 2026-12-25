@@ -1,7 +1,7 @@
-import { ImageFormat, Skia, matchFont } from '@shopify/react-native-skia';
-import { File, Paths } from 'expo-file-system';
+import { ClipOp, FilterMode, ImageFormat, MipmapMode, Skia, TileMode, matchFont } from '@shopify/react-native-skia';
+import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { formatDateTimeSr } from '@prijavi/shared';
+import { formatDateTimeSr, type BlurBox } from '@prijavi/shared';
 
 export interface RawPhoto {
   uri: string;
@@ -11,6 +11,11 @@ export interface RawPhoto {
   lat: number;
   lon: number;
   accuracy: number;
+  /**
+   * True once faces have been blurred into the file (or none were marked).
+   * From then on the unblurred original no longer exists on the phone.
+   */
+  cleaned?: boolean;
 }
 
 export interface StampedPhoto {
@@ -71,6 +76,89 @@ export async function stampPhoto(
   await file.write(out);
   const hash = await file.digest('SHA-256');
   return { uri: file.uri, hash };
+}
+
+/** Long side of the blurred copy. Larger than the sent photo so the plate stays readable. */
+const CLEAN_LONG_SIDE = 3000;
+const CLEAN_QUALITY = 92;
+
+/**
+ * Bakes the blur into the photo: each box is first reduced to a few coarse
+ * blocks and then blurred, so the face cannot be recovered from the file.
+ * Saves a new file, deletes the original and returns the cleaned photo.
+ * Without boxes the file is kept as it is (nothing to hide) and only marked.
+ */
+export async function blurPhoto(photo: RawPhoto, boxes: BlurBox[]): Promise<RawPhoto> {
+  if (boxes.length === 0) return { ...photo, cleaned: true };
+
+  const bytes = await new File(photo.uri).bytes();
+  const image = Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(bytes));
+  if (!image) throw new Error('Cannot decode photo');
+  const srcW = image.width();
+  const srcH = image.height();
+  const scale = Math.min(1, CLEAN_LONG_SIDE / Math.max(srcW, srcH));
+  const w = Math.round(srcW * scale);
+  const h = Math.round(srcH * scale);
+
+  const surface = Skia.Surface.Make(w, h);
+  if (!surface) throw new Error('Cannot create drawing surface');
+  const canvas = surface.getCanvas();
+  canvas.drawImageRect(image, Skia.XYWHRect(0, 0, srcW, srcH), Skia.XYWHRect(0, 0, w, h), Skia.Paint());
+
+  for (const b of boxes) {
+    const src = Skia.XYWHRect(b.x * srcW, b.y * srcH, b.width * srcW, b.height * srcH);
+    const dst = Skia.XYWHRect(b.x * w, b.y * h, b.width * w, b.height * h);
+    if (dst.width < 1 || dst.height < 1) continue;
+
+    // 1. Average the area down to about 8 blocks across.
+    const cols = 8;
+    const rows = Math.max(1, Math.round((cols * dst.height) / dst.width));
+    const tiny = Skia.Surface.Make(cols, rows);
+    if (!tiny) throw new Error('Cannot create drawing surface');
+    tiny.getCanvas().drawImageRectOptions(image, src, Skia.XYWHRect(0, 0, cols, rows), FilterMode.Linear, MipmapMode.Linear);
+    tiny.flush();
+    const blocks = tiny.makeImageSnapshot();
+
+    // 2. Draw the blocks back over the face, blurred, inside a rounded shape.
+    const sigma = Math.max(4, Math.max(dst.width, dst.height) / 8);
+    const paint = Skia.Paint();
+    paint.setImageFilter(Skia.ImageFilter.MakeBlur(sigma, sigma, TileMode.Clamp, null));
+    const radius = Math.min(dst.width, dst.height) * 0.3;
+    canvas.save();
+    canvas.clipRRect(Skia.RRectXY(dst, radius, radius), ClipOp.Intersect, true);
+    canvas.drawImageRectOptions(blocks, Skia.XYWHRect(0, 0, cols, rows), dst, FilterMode.Linear, MipmapMode.None, paint);
+    canvas.restore();
+  }
+
+  surface.flush();
+  const out = surface.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, CLEAN_QUALITY);
+  const file = new File(Paths.cache, `foto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`);
+  file.create();
+  await file.write(out);
+  deletePhotos([photo.uri]);
+  return { ...photo, uri: file.uri, width: w, height: h, cleaned: true };
+}
+
+/**
+ * Deletes photos a closed or crashed session left behind: the camera's
+ * unblurred originals and blurred copies. Run at app start, when no report
+ * is open. Stamped attachments are left alone: a mail app may still be
+ * sending them; they are removed when the user starts a new report.
+ */
+export function sweepLeftoverPhotos(): void {
+  try {
+    const camera = new Directory(Paths.cache, 'Camera');
+    if (camera.exists) camera.delete();
+  } catch {
+    // nothing to do
+  }
+  try {
+    for (const entry of new Directory(Paths.cache).list()) {
+      if (entry instanceof File && entry.name.startsWith('foto-')) entry.delete();
+    }
+  } catch {
+    // nothing to do
+  }
 }
 
 /** Removes the stamped and raw photo files of a finished report. */

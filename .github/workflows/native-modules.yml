@@ -1,0 +1,50 @@
+name: Native modules
+
+# Compiles the app's own native code (app/modules/*) for Android, so a mistake
+# shows up here in minutes instead of in a 20-minute EAS build. Runs only when
+# that code or the app's dependencies change.
+on:
+  pull_request:
+    paths:
+      - app/modules/**
+      - app/package.json
+      - app/app.config.ts
+      - .github/workflows/native-modules.yml
+  workflow_dispatch:
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android compile (app/modules)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Generate the Android project
+        working-directory: app
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --no-install
+      - name: Compile each local module
+        working-directory: app/android
+        run: |
+          set -e
+          for dir in ../modules/*/android; do
+            name=$(basename "$(dirname "$dir")")
+            echo "::group::$name"
+            ./gradlew ":$name:compileReleaseKotlin" --no-daemon --stacktrace
+            echo "::endgroup::"
+          done

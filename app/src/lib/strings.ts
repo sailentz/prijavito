@@ -2,6 +2,8 @@
  * All text the user sees, in plain Serbian (Latin script), informal "ti".
  * Change wording here; screens never hard-code text.
  */
+import { liceWord } from '@prijavi/shared';
+
 export const S = {
   appName: 'Prijavi To',
 
@@ -38,7 +40,7 @@ export const S = {
   },
 
   camera: {
-    hint: 'Slikaj tako da se vide tablica i mesto: trotoar, pešački prelaz ili znak. Pazi da ljudi ne budu u kadru.',
+    hint: 'Slikaj tako da se vide tablica i mesto: trotoar, pešački prelaz ili znak. Lica zamagljujemo sami, ali je najbolje da ljudi ne budu u kadru.',
     counter: (n: number, max: number) => `Slika ${n} od ${max}`,
     next: 'Dalje',
     retake: 'Obriši',
@@ -48,6 +50,19 @@ export const S = {
     tooFar: 'Ova slika je predaleko od prve. Sve slike moraju biti sa istog mesta.',
     tooLate: 'Prošlo je više od 10 minuta od prve slike. Počni novu prijavu.',
     take: 'Slikaj',
+  },
+
+  photos: {
+    title: 'Lica na slikama',
+    intro: 'Lica zamagljujemo automatski, pre slanja. Ako je neko lice ostalo vidljivo, dodirni ga na slici. Dodir na tvoje zamagljenje ga uklanja.',
+    searching: 'Tražimo lica…',
+    found: (n: number) => `Zamagljeno automatski: ${n} ${liceWord(n)}.`,
+    none: 'Nismo našli lica. Ako ih ima, dodirni ih na slici.',
+    failed: 'Na ovoj slici nismo uspeli da potražimo lica. Ako ih ima, dodirni ih na slici.',
+    manual: (n: number) => `Ti si zamaglio/la: ${n}.`,
+    photoN: (n: number) => `Slika ${n}`,
+    tapHint: 'Dodirni lice da ga zamagliš',
+    next: 'Dalje',
   },
 
   details: {

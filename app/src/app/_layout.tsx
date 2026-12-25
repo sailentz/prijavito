@@ -7,6 +7,7 @@ import { colors } from '@/components/ui';
 import { loadSettings } from '@/lib/config';
 import { DraftProvider } from '@/lib/draft';
 import { configureNotifications } from '@/lib/notifications';
+import { sweepLeftoverPhotos } from '@/lib/photo';
 import { S } from '@/lib/strings';
 
 configureNotifications();
@@ -28,6 +29,8 @@ function useFollowupRedirect() {
 export default function RootLayout() {
   useEffect(() => {
     loadSettings();
+    // Cold start: no report is open, so any photo still on disk is a leftover.
+    sweepLeftoverPhotos();
   }, []);
   useFollowupRedirect();
 
@@ -45,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ title: S.appName }} />
           <Stack.Screen name="uvod" options={{ headerShown: false }} />
           <Stack.Screen name="kamera" options={{ title: S.camera.take }} />
+          <Stack.Screen name="slike" options={{ title: S.photos.title }} />
           <Stack.Screen name="detalji" options={{ title: S.details.title }} />
           <Stack.Screen name="opasno" options={{ title: S.danger.title }} />
           <Stack.Screen name="pregled" options={{ title: S.review.title }} />

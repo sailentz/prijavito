@@ -10,7 +10,7 @@ import { Body, Button, colors, Notice, Screen } from '@/components/ui';
 import { settings } from '@/lib/config';
 import { useDraft } from '@/lib/draft';
 import { ensureLocationPermission, type Fix } from '@/lib/location';
-import type { RawPhoto } from '@/lib/photo';
+import { deletePhotos, type RawPhoto } from '@/lib/photo';
 import { S } from '@/lib/strings';
 
 /** Screen 3: in-app camera only, 1–4 photos, each tagged with the current GPS fix. */
@@ -104,7 +104,7 @@ export default function CameraScreen() {
       setMessage(S.errors.lowAccuracy(Math.round(worst)));
       return;
     }
-    router.push('/detalji');
+    router.push('/slike');
   };
 
   return (
@@ -126,7 +126,10 @@ export default function CameraScreen() {
             <Pressable
               key={p.uri}
               accessibilityLabel={`${S.camera.retake} ${i + 1}`}
-              onLongPress={() => update({ photos: photos.filter((_, j) => j !== i) })}
+              onLongPress={() => {
+                deletePhotos([p.uri]);
+                update({ photos: photos.filter((_, j) => j !== i) });
+              }}
             >
               <Image source={{ uri: p.uri }} style={{ width: 56, height: 56, borderRadius: 8 }} />
             </Pressable>
