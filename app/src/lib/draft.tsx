@@ -66,6 +66,8 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const prepare = useCallback(async (): Promise<Prepared> => {
     if (draft.prepared) return draft.prepared;
     if (!draft.violation || draft.photos.length === 0) throw new Error('Draft incomplete');
+    // Never attach a photo whose faces weren't blurred (see the photo check screen).
+    if (draft.photos.some((p) => !p.cleaned)) throw new Error('Photos not checked for faces');
     const cfg = settings();
     const id = makeReportId(randomBytes);
     const first = draft.photos[0];
