@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - app/modules/**
+      - app/plugins/**
       - app/package.json
       - app/app.config.ts
       - .github/workflows/native-modules.yml
@@ -48,3 +49,38 @@ jobs:
             ./gradlew ":$name:compileReleaseKotlin" --no-daemon --stacktrace
             echo "::endgroup::"
           done
+
+  android-full:
+    name: Android full build (like EAS preview)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Generate the Android project
+        working-directory: app
+        env:
+          CI: '1'
+          EAS_BUILD_PROFILE: preview
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the release APK
+        working-directory: app/android
+        env:
+          EAS_BUILD_PROFILE: preview
+          NODE_ENV: production
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee ../../gradle.log
+      - name: What went wrong
+        if: failure()
+        run: |
+          grep -n -B2 -A40 -E "What went wrong|FAILURE:|e: file|error:" gradle.log | head -200
