@@ -76,7 +76,10 @@ jobs:
         env:
           EAS_BUILD_PROFILE: preview
           NODE_ENV: production
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee ../../gradle.log; exit ${PIPESTATUS[0]}
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee ../../gradle.log
       - name: What went wrong
         if: failure()
-        run: grep -n -B2 -A40 -E "What went wrong|FAILURE:|e: file|error:" gradle.log | head -200
+        run: |
+          grep -n -B2 -A40 -E "What went wrong|FAILURE:|e: file|error:" gradle.log | head -200
