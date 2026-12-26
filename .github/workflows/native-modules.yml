@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - app/modules/**
+      - app/plugins/**
       - app/package.json
       - app/app.config.ts
       - .github/workflows/native-modules.yml
