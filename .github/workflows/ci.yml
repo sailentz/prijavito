@@ -16,7 +16,7 @@ jobs:
     name: Tests, types, builds
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -51,7 +51,7 @@ jobs:
     name: Server functions (Deno)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -65,7 +65,7 @@ jobs:
     name: Database migration and rules
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install PostgreSQL 16 with PostGIS and pg_cron
         run: |
           sudo apt-get update -q
